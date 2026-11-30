@@ -75,6 +75,7 @@ export function ManagementPanel({ page, state, filter, result, t, common, save }
   });
 
   const { pageIndex, pageSize } = table.getState().pagination;
+  const totalRows = table.getFilteredRowModel().rows.length;
 
   return (
     <section className="console-page" aria-labelledby="console-title">
@@ -198,11 +199,11 @@ export function ManagementPanel({ page, state, filter, result, t, common, save }
                             {common('next')}
                           </Button>
               <span className="console-pagination-range">
-                {table.getRowModel().rows.length > 0
-                  ? `${pageIndex * pageSize + 1} - ${Math.min((pageIndex + 1) * pageSize, table.getRowModel().rows.length)}`
+                {totalRows > 0
+                  ? `${pageIndex * pageSize + 1} - ${Math.min((pageIndex + 1) * pageSize, totalRows)}`
                   : '0'}
                   {common('of')}
-                  {table.getFilteredRowModel().rows.length}
+                  {totalRows}
               </span>
             </div>
             {!register.rows.length && <p className="console-empty">{common('empty')}</p>}
