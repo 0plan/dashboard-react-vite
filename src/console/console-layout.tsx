@@ -8,19 +8,53 @@ function Icon({ name }: { name: string }) {
 
 type NavProps = { path: string; labels: Record<string, string> };
 
+function MenuItem({ page, path, labels }: { page: (typeof menu)[number]['pages'][number]; path: string; labels: Record<string, string> }) {
+  const isActive = page.path === path;
+  return (
+    <li key={page.key}>
+      <Link
+        to={page.path}
+        aria-current={isActive ? 'page' : undefined}
+        className={cn(
+          'console-menu-link flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+          isActive ? 'console-menu-link-active' : ''
+        )}
+      >
+        <Icon name={page.key} />
+        <span>{labels[page.key]}</span>
+      </Link>
+    </li>
+  );
+}
+
+function MenuGroup({ group, path, labels }: { group: (typeof menu)[number]; path: string; labels: Record<string, string> }) {
+  const isOpen = localStorage.getItem(`console.group.${group.key}`) !== 'closed';
+  return (
+    <details key={group.key} className="console-menu-group" open={isOpen}>
+      <summary className="console-menu-group-header">
+        <Icon name={group.key} />
+        <span>{labels[group.key]}</span>
+      </summary>
+      <ul className="console-menu-list">
+        {group.pages.map(page => (
+          <MenuItem key={page.key} page={page} path={path} labels={labels} />
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 function MenuTree({ path, labels }: NavProps) {
   return (
     <nav className="console-tree" aria-label={labels.console}>
-      <Link to="/dashboard" className="console-home" aria-current={path === '/dashboard' ? 'page' : undefined}>
-        <Icon name="home" />{labels.home}
-      </Link>
+      <div className="console-brand">
+        <Link to="/dashboard" className="console-home-link flex items-center gap-2">
+          <Icon name="home" />
+          <span>{labels.home}</span>
+        </Link>
+      </div>
       {menu.map(group => (
-        <details key={`${group.key}-${group.pages.some(page => page.path === path)}`} className="console-group" open>
-          <summary><Icon name={group.key} />{labels[group.key]}<i aria-hidden="true" /></summary>
-          <ul>{group.pages.map(page => (
-            <li key={page.key}><Link to={page.path} aria-current={page.path === path ? 'page' : undefined}>{labels[page.key]}</Link></li>
-          ))}</ul>
-        </details>
+        <MenuGroup key={group.key} group={group} path={path} labels={labels} />
       ))}
     </nav>
   );
@@ -43,26 +77,14 @@ export function ConsoleLayout({ path, labels, children }: NavProps & { children:
   return (
     <div className="console-layout">
       <aside className="console-rail">
-        <div className="console-sticky">
-          <details ref={rail} className="rail-toggle" open>
-            <summary onClick={event => { event.preventDefault(); setRail(!rail.current?.open); }}>
-              <strong aria-hidden="true">{labels.console}</strong>
-              <Icon name="panel" />
-              <span className="rail-close-label sr-only">{labels.collapse}</span>
-              <span className="rail-open-label sr-only">{labels.expand}</span>
-            </summary>
-            <MenuTree path={page?.path ?? '/dashboard'} labels={labels} />
-          </details>
-          <nav className="console-shortcuts" aria-label={labels.console}>
-            <Link to="/dashboard" aria-label={labels.home} title={labels.home} aria-current={!page ? 'page' : undefined}><Icon name="home" /></Link>
-            {menu.map(item => (
-              <Link key={item.key} to={item.pages[0].path} title={labels[item.key]} aria-label={labels[item.key]}
-                data-selected={group === item} onClick={() => setRail(true)}>
-                <Icon name={item.key} />
-              </Link>
-            ))}
-          </nav>
-        </div>
+        <details ref={rail} className="rail-toggle" open>
+          <summary onClick={event => { event.preventDefault(); setRail(!rail.current?.open); }}>
+            <strong aria-hidden="true">{labels.console}</strong>
+            <Icon name="panel" />
+            <span className="sr-only">{rail.current?.open ? labels.collapse : labels.expand}</span>
+          </summary>
+          <MenuTree path={page?.path ?? '/dashboard'} labels={labels} />
+        </details>
       </aside>
       <div className="console-body">
         <div className="console-trail">
@@ -82,4 +104,8 @@ export function ConsoleLayout({ path, labels, children }: NavProps & { children:
       </aside>
     </div>
   );
+}
+
+function cn(...classes: (string | undefined | null | boolean)[]) {
+  return classes.filter(Boolean).join(' ');
 }
