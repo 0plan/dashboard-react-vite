@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Globe, ChevronDown, LogOut, Moon, Sun, Menu, Grid, User } from 'lucide-react';
+import { Globe, ChevronDown, LogOut, Moon, Sun, Grid, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useDarkMode } from '@/lib/dark-mode';
 import authStore from '@/stores/auth';
@@ -17,9 +17,6 @@ export default function Header() {
     <header className="traffic-header">
       <nav className="traffic-width traffic-bar">
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" aria-label="Toggle sidebar" className="hidden sm:flex">
-            <Menu className="size-4" />
-          </Button>
           <Link className="traffic-brand flex items-center gap-2" to="/">
             <img src="/favicon.svg" alt="" width="28" height="28" />
             <span>{t('appName')}</span>
@@ -37,20 +34,6 @@ export default function Header() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <div className="hidden sm:flex items-center gap-2">
-            <span className="text-xs text-muted-foreground">{t('sidebar')}</span>
-            <button
-              role="switch"
-              aria-checked="true"
-              className="relative inline-flex w-9 h-5 shrink-0 cursor-pointer rounded-full border border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-primary"
-              aria-label={t('expand')}
-            >
-              <span
-                className="block pointer-events-none transition-transform duration-200 translate-x-4"
-                style={{ width: '1.5rem', height: '1.5rem', borderRadius: '9999px', background: 'currentColor' }}
-              />
-            </button>
-          </div>
           <Button variant="ghost" size="icon" onClick={toggle} aria-label={t('theme')} title={t('theme')}>
             <Sun className="hidden dark:block" /><Moon className="dark:hidden" />
           </Button>

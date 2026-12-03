@@ -79,15 +79,11 @@
   background: var(--rail-hover);
 }
 
-/* Active menu item — image style: highlighted background */
+/* Active menu item — handled by shadcn/ui SidebarMenuButton (data-[active=true])
+   Fallback for non-shadcn links: use sidebar accent for dark-mode contrast */
 .console-menu-link-active {
-  background: var(--rail-active);
-  color: var(--foreground);
-  font-weight: 650;
-}
-.console-tree a[aria-current="page"], .console-shortcuts :is(a[aria-current="page"], a[data-selected="true"]) {
-  background: var(--rail-active);
-  color: var(--foreground);
+  background: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground);
   font-weight: 650;
 }
 
