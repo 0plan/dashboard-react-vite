@@ -3,6 +3,7 @@ workspace: Admin workspace
 theme: Toggle theme
 language: Change language
 signOut: Sign Out
+admin: Administrator
 loading: Loading…
 console: Admin console
 home: Admin overview

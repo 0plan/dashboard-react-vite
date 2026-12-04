@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   getCoreRowModel,
   getPaginationRowModel,
@@ -39,7 +39,6 @@ export function ManagementPanel({ page, state, filter, result, t, common, save }
 }) {
   const register = registerFor(page.key, state, filter, t);
   const site = siteSettings(state);
-  const navigate = useNavigate();
 
   const columns = useMemo<ColumnDef<TableRow>[]>(() => register.columns.map((key) => ({
     accessorKey: key,
@@ -99,7 +98,8 @@ export function ManagementPanel({ page, state, filter, result, t, common, save }
               onSubmit={event => {
                 event.preventDefault();
                 const fields = new FormData(event.currentTarget);
-                void navigate(`${page.path}?${new URLSearchParams({ q: String(fields.get('q')), status: String(fields.get('status')) })}`);
+                // Full load for the same reason as the row actions in Management.
+                window.location.assign(`${page.path}?${new URLSearchParams({ q: String(fields.get('q')), status: String(fields.get('status')) })}`);
               }}>
               <label>{common('search')}<Input type="search" name="q" maxLength={80} defaultValue={filter.q} /></label>
               <label>{common('status')}

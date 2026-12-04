@@ -1,127 +1,164 @@
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import type { ReactNode } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { menu, managementPage } from './menu';
-
-function Icon({ name }: { name: string }) {
-  return <svg aria-hidden="true" className="console-icon"><use href={`/console-icons.svg#${name}`} /></svg>;
-}
-
+import { HeaderActions } from '@/components/layouts/header';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
   SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
   SidebarMenu,
-  SidebarMenuItem,
   SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarProvider,
-  SidebarRail,
-  SidebarSeparator,
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar';
+
+function Icon({ name }: { name: string }) {
+  return <svg aria-hidden="true" className="console-icon"><use href={`/console-icons.svg#${name}`} /></svg>;
+}
 
 type NavProps = { path: string; labels: Record<string, string> };
 
 function MenuItem({ page, path, labels }: { page: (typeof menu)[number]['pages'][number]; path: string; labels: Record<string, string> }) {
   const isActive = page.path === path;
   return (
-    <SidebarMenuItem key={page.key}>
-      <SidebarMenuButton asChild isActive={isActive} size="sm">
-        <Link
-          to={page.path}
-          aria-current={isActive ? 'page' : undefined}
-          className="flex items-center gap-2 w-full rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
-        >
-          <Icon name={page.key} />
-          <span>{labels[page.key]}</span>
-        </Link>
-      </SidebarMenuButton>
-    </SidebarMenuItem>
+    <SidebarMenuSubItem>
+      <SidebarMenuSubButton asChild isActive={isActive}>
+        <Link to={page.path} aria-current={isActive ? 'page' : undefined}>{labels[page.key]}</Link>
+      </SidebarMenuSubButton>
+    </SidebarMenuSubItem>
   );
 }
 
 function MenuGroup({ group, path, labels }: { group: (typeof menu)[number]; path: string; labels: Record<string, string> }) {
-  const isOpen = localStorage.getItem(`console.group.${group.key}`) !== 'closed';
+  const storageKey = `console.group.${group.key}`;
+  const [open, setOpen] = useState(() => window.localStorage.getItem(storageKey) !== 'closed');
   return (
-    <details key={group.key} className="console-menu-group" open={isOpen}>
-      <summary className="console-menu-group-header" onClick={event => {
-        event.preventDefault();
-        const next = !isOpen;
-        localStorage.setItem(`console.group.${group.key}`, next ? 'open' : 'closed');
-      }}>
-        <Icon name={group.key} />
-        <span>{labels[group.key]}</span>
-      </summary>
-      <SidebarMenu className="console-menu-list">
-        {group.pages.map(page => (
-          <MenuItem key={page.key} page={page} path={path} labels={labels} />
-        ))}
-      </SidebarMenu>
-    </details>
+    <Collapsible
+      asChild
+      open={open}
+      onOpenChange={value => {
+        setOpen(value);
+        window.localStorage.setItem(storageKey, value ? 'open' : 'closed');
+      }}
+      className="group/collapsible"
+    >
+      <SidebarMenuItem>
+        <CollapsibleTrigger asChild>
+          <SidebarMenuButton tooltip={labels[group.key]}>
+            <Icon name={group.key} />
+            <span>{labels[group.key]}</span>
+            <ChevronRight className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-90" />
+          </SidebarMenuButton>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <SidebarMenuSub>
+            {group.pages.map(page => (
+              <MenuItem key={page.key} page={page} path={path} labels={labels} />
+            ))}
+          </SidebarMenuSub>
+        </CollapsibleContent>
+      </SidebarMenuItem>
+    </Collapsible>
+  );
+}
+
+function ConsoleShell({ path, labels, children }: NavProps & { children: ReactNode }) {
+  const { state, isMobile, setOpenMobile } = useSidebar();
+  const page = managementPage(path);
+  const group = menu.find(item => item.pages.some(child => child.key === page?.key));
+  const toggleLabel = state === 'collapsed' ? labels.expand : labels.collapse;
+
+  // The mobile drawer is a Sheet, so close it after navigating.
+  useEffect(() => {
+    if (isMobile) setOpenMobile(false);
+  }, [path, isMobile, setOpenMobile]);
+
+  return (
+    <>
+      <Sidebar collapsible="icon">
+        <SidebarHeader>
+          <Link
+            to="/dashboard"
+            className="console-brand group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+          >
+            <img src="/favicon.svg" alt="" width="28" height="28" />
+            <span className="group-data-[collapsible=icon]:hidden">{labels.appName}</span>
+          </Link>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>{labels.console}</SidebarGroupLabel>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={!page} tooltip={labels.home}>
+                  <Link to="/dashboard" aria-current={!page ? 'page' : undefined}>
+                    <Icon name="home" />
+                    <span>{labels.home}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              {menu.map(groupItem => (
+                <MenuGroup key={groupItem.key} group={groupItem} path={path} labels={labels} />
+              ))}
+            </SidebarMenu>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+      <SidebarInset>
+        <header className="console-header">
+          <div className="flex min-w-0 items-center gap-2">
+            <SidebarTrigger aria-label={toggleLabel} title={toggleLabel} />
+            <Breadcrumb>
+              <BreadcrumbList>
+                <BreadcrumbItem>
+                  <BreadcrumbLink asChild><Link to="/dashboard">{labels.console}</Link></BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbPage>{group ? labels[group.key] : labels.home}</BreadcrumbPage>
+                </BreadcrumbItem>
+                {page && (
+                  <>
+                    <BreadcrumbSeparator />
+                    <BreadcrumbItem>
+                      <BreadcrumbPage>{labels[page.key]}</BreadcrumbPage>
+                    </BreadcrumbItem>
+                  </>
+                )}
+              </BreadcrumbList>
+            </Breadcrumb>
+          </div>
+          <HeaderActions />
+        </header>
+        <div className="console-body">{children}</div>
+      </SidebarInset>
+    </>
   );
 }
 
 export function ConsoleLayout({ path, labels, children }: NavProps & { children: ReactNode }) {
-  const page = managementPage(path);
-  const group = menu.find(item => item.pages.some(child => child.key === page?.key));
-  const { state, toggleSidebar } = useSidebar();
-
+  const [open, setOpen] = useState(() => !document.cookie.includes('sidebar_state=false'));
   return (
-    <SidebarProvider defaultOpen>
-      <div className="console-layout">
-        <aside className="console-rail">
-          <SidebarRail aria-label={state === 'collapsed' ? labels.expand : labels.collapse} onClick={toggleSidebar} />
-          <Sidebar>
-            <SidebarTrigger asChild>
-              <button
-                className="h-8 w-8"
-                onClick={toggleSidebar}
-                aria-label={state === 'collapsed' ? labels.expand : labels.collapse}
-              >
-                <span className="sr-only">{state === 'collapsed' ? labels.expand : labels.collapse}</span>
-              </button>
-            </SidebarTrigger>
-            <SidebarContent className="space-y-1 p-1">
-              <SidebarGroup>
-                <SidebarGroupLabel>
-                  <Icon name="home" />
-                  <span>{labels.home}</span>
-                </SidebarGroupLabel>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton asChild isActive={!page} size="sm">
-                      <Link
-                        to="/dashboard"
-                        aria-current={!page ? 'page' : undefined}
-                        className="flex items-center gap-2 w-full rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
-                      >
-                        <Icon name="home" />
-                        <span>{labels.home}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarSeparator />
-                  {menu.map(groupItem => (
-                    <MenuGroup key={groupItem.key} group={groupItem} path={path} labels={labels} />
-                  ))}
-                </SidebarMenu>
-              </SidebarGroup>
-            </SidebarContent>
-          </Sidebar>
-        </aside>
-        <main className="console-body">
-          <div className="console-trail">
-            <button type="button" aria-label={labels.openMenu} className="console-mobile-toggle">
-              <Icon name="menu" />
-            </button>
-            <span>{labels.console}</span>
-            <span aria-hidden="true">/</span>
-            <strong>{group ? labels[group.key] : labels.home}</strong>
-          </div>
-          {children}
-        </main>
-      </div>
+    <SidebarProvider className="console-sidebar" open={open} onOpenChange={setOpen}>
+      <ConsoleShell path={path} labels={labels}>{children}</ConsoleShell>
     </SidebarProvider>
   );
 }
