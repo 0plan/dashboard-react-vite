@@ -81,10 +81,13 @@ function MenuGroup({ group, path, labels }: { group: (typeof menu)[number]; path
 }
 
 function ConsoleShell({ path, labels, children }: NavProps & { children: ReactNode }) {
-  const { state, isMobile, setOpenMobile } = useSidebar();
+  const { state, isMobile, openMobile, setOpenMobile } = useSidebar();
   const page = managementPage(path);
   const group = menu.find(item => item.pages.some(child => child.key === page?.key));
-  const toggleLabel = state === 'collapsed' ? labels.expand : labels.collapse;
+  // On mobile the trigger toggles the drawer, so label it by openMobile.
+  const toggleLabel = isMobile
+    ? (openMobile ? labels.closeMenu : labels.openMenu)
+    : (state === 'collapsed' ? labels.expand : labels.collapse);
 
   // The mobile drawer is a Sheet, so close it after navigating.
   useEffect(() => {

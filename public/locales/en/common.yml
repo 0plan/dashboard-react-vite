@@ -18,6 +18,8 @@ settings: Site settings
 notices: Notices
 collapse: Collapse sidebar
 expand: Expand sidebar
+mobileSidebarTitle: Sidebar
+mobileSidebarDescription: Displays the mobile sidebar.
 openMenu: Open menu
 closeMenu: Close menu
 search: Search

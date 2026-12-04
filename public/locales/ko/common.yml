@@ -18,6 +18,8 @@ settings: 기본 설정
 notices: 공지 관리
 collapse: 사이드바 접기
 expand: 사이드바 펼치기
+mobileSidebarTitle: 사이드바
+mobileSidebarDescription: 모바일 사이드바를 표시합니다.
 openMenu: 메뉴 열기
 closeMenu: 메뉴 닫기
 search: 검색
