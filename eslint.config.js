@@ -7,7 +7,14 @@ import storybook from 'eslint-plugin-storybook';
 
 export default tseslint.config(
   {
-    ignores: ['dist', 'dist-ssr', 'storybook-static', 'src/router.ts'],
+    ignores: [
+      'dist',
+      'dist-ssr',
+      'storybook-static',
+      'playwright-report',
+      'test-results',
+      'src/router.ts',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

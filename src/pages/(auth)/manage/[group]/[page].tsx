@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Helmet } from 'react-helmet-async';
 import { managementPage } from '@/console/menu';
@@ -10,16 +10,17 @@ export default function Management() {
   const { pathname, search } = useLocation();
   const page = managementPage(pathname)!;
   const { t } = useTranslation(page.key);
-  const navigate = useNavigate();
   const query = new URLSearchParams(search);
   const common = (key: string) => t(`common:${key}`);
   function save(fields: FormData) {
     const edit = editFromForm(page.key, fields);
     try {
       if (edit) saveEdit(edit);
-      void navigate(resultURL(page.path, fields, Boolean(edit)), { replace: true });
+      // A router transition started from a form submit never commits again in
+      // this react-router version, so writes navigate with a full page load.
+      window.location.assign(resultURL(page.path, fields, Boolean(edit)));
     } catch {
-      void navigate(resultURL(page.path, fields, false), { replace: true });
+      window.location.assign(resultURL(page.path, fields, false));
     }
   }
   return (
